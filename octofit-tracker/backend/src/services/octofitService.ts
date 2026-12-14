@@ -151,8 +151,8 @@ export async function suggestWorkouts(userEmail: string) {
     return [];
   }
 
-  const reason = recentActivity
-    ? `${recentActivity.type} activity supports a ${focus} workout`
+  const reason = activityFocus
+    ? `${recentActivity?.type} activity supports a ${focus} workout`
     : `${user.fitnessGoal} goal supports a ${focus} workout`;
   return [{ ...workout, reason }];
 }
