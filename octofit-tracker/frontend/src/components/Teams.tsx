@@ -1,4 +1,36 @@
+import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
+
+type Team = {
+  name: string;
+  members: string[];
+  memberNames: string[];
+};
+
+type TeamsResponse = {
+  teams: Team[];
+};
+
+const loadTeams = () => getJson<TeamsResponse>('/api/teams');
+
 export default function Teams() {
-  return <CapabilityCard title="Teams" description="Manage teams and members." />;
+  return (
+    <CapabilityCard<TeamsResponse>
+      title="Teams"
+      description="Manage teams and members."
+      load={loadTeams}
+      emptyText="No teams found."
+      isEmpty={(data) => data.teams.length === 0}
+      renderSuccess={(data) => (
+        <ul>
+          {data.teams.map((team, index) => (
+            <li key={index}>
+              {team.name}
+              {team.memberNames.length > 0 && ` - ${team.memberNames.join(', ')}`}
+            </li>
+          ))}
+        </ul>
+      )}
+    />
+  );
 }
