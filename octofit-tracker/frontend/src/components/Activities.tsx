@@ -1,3 +1,4 @@
+import { getJson } from '../api/client.js';
 import { CapabilityCard } from './CapabilityCard.js';
 
 type Activity = {
@@ -10,12 +11,14 @@ type ActivitiesResponse = {
   activities: Activity[];
 };
 
+const loadActivities = () => getJson<ActivitiesResponse>('/api/activities');
+
 export default function Activities() {
   return (
     <CapabilityCard<ActivitiesResponse>
       title="Activities"
       description="Track student activity minutes and points."
-      path="/api/activities"
+      load={loadActivities}
       emptyText="No activities recorded."
       isEmpty={(data) => data.activities.length === 0}
       renderSuccess={(data) => (
