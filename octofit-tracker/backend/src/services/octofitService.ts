@@ -130,9 +130,11 @@ export async function suggestWorkouts(userEmail: string) {
 
   const workout = await Workout.findOne({ focus }).lean();
   if (!workout) {
-    const fallback = await Workout.find().limit(1).lean();
-    if (fallback[0]) {
-      return [{ ...fallback[0], reason: `Activity pattern for ${userEmail} suggests this workout` }];
+    if (activityFocus) {
+      const goalWorkout = await Workout.findOne({ focus: user.fitnessGoal }).lean();
+      if (goalWorkout) {
+        return [{ ...goalWorkout, reason: `${user.fitnessGoal} goal supports this workout` }];
+      }
     }
     return [];
   }
