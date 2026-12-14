@@ -93,11 +93,25 @@ export async function createTeam(input: unknown) {
     throw clientError('Team members must identify existing users');
   }
 
-  return Team.create({
+  const team = await Team.create({
     name: name.trim(),
     mascot: mascot.trim(),
     members: existingMembers.map((member) => member._id),
   });
+
+  if (existingMembers.length > 0) {
+    const assignedMemberIds = existingMembers.map((member) => member._id);
+    await Team.updateMany(
+      { _id: { $ne: team._id }, members: { $in: assignedMemberIds } },
+      { $pull: { members: { $in: assignedMemberIds } } },
+    );
+    await User.updateMany(
+      { _id: { $in: assignedMemberIds } },
+      { $set: { team: team._id } },
+    );
+  }
+
+  return team;
 }
 
 export async function getLeaderboard() {
