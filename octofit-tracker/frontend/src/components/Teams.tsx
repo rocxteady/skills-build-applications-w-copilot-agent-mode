@@ -4,6 +4,7 @@ import { CapabilityCard } from './CapabilityCard.js';
 type Team = {
   name: string;
   members: string[];
+  memberNames: string[];
 };
 
 type TeamsResponse = {
@@ -25,7 +26,7 @@ export default function Teams() {
           {data.teams.map((team, index) => (
             <li key={index}>
               {team.name}
-              {team.members.length > 0 && ` - ${team.members.join(', ')}`}
+              {team.memberNames.length > 0 && ` - ${team.memberNames.join(', ')}`}
             </li>
           ))}
         </ul>
