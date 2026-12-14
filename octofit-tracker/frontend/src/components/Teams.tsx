@@ -4,7 +4,7 @@ import { CapabilityCard } from './CapabilityCard.js';
 type Team = {
   name: string;
   members: string[];
-  memberNames: string[];
+  memberNames?: string[];
 };
 
 type TeamsResponse = {
@@ -23,12 +23,15 @@ export default function Teams() {
       isEmpty={(data) => data.teams.length === 0}
       renderSuccess={(data) => (
         <ul>
-          {data.teams.map((team, index) => (
-            <li key={index}>
-              {team.name}
-              {team.memberNames.length > 0 && ` - ${team.memberNames.join(', ')}`}
-            </li>
-          ))}
+          {data.teams.map((team, index) => {
+            const displayedMembers = team.memberNames?.length ? team.memberNames : team.members;
+            return (
+              <li key={index}>
+                {team.name}
+                {displayedMembers.length > 0 && ` - ${displayedMembers.join(', ')}`}
+              </li>
+            );
+          })}
         </ul>
       )}
     />
