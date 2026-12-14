@@ -63,10 +63,11 @@ describe('OctoFit API contract', () => {
     expect((await User.findById(member._id))?.team?.toString()).toBe(created.body.team._id);
     expect((await Team.findById(previousTeam._id))?.members.map((id) => id.toString())).not.toContain(member._id.toString());
     const listed = await request(app).get('/api/teams');
-    expect(listed.body.teams).toHaveLength(1);
-    expect(listed.body.teams[0]).toMatchObject({ name: 'Octocats', mascot: 'Mona' });
-    expect(listed.body.teams[0].members.map((id: string) => id.toString())).toContain(member._id.toString());
-    expect(listed.body.teams[0].memberNames).toEqual(['Mona']);
+    expect(listed.body.teams).toHaveLength(2);
+    const listedTeam = listed.body.teams.find((team: { _id: string }) => team._id === created.body.team._id);
+    expect(listedTeam).toMatchObject({ name: 'Octocats', mascot: 'Mona' });
+    expect(listedTeam.members.map((id: string) => id.toString())).toContain(member._id.toString());
+    expect(listedTeam.memberNames).toEqual(['Mona']);
   });
   it('orders leaderboard entries by total points', async () => {
     const mona = await createUserAndTeam('Mona', 'mona@example.com', 'Mona', 'Octocats');
