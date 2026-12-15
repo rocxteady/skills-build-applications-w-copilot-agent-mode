@@ -24,7 +24,7 @@ export default function Teams() {
       renderSuccess={(data) => (
         <ul>
           {data.teams.map((team, index) => {
-            const displayedMembers = team.memberNames?.length ? team.memberNames : team.members;
+            const displayedMembers = team.memberNames ?? [];
             return (
               <li key={index}>
                 {team.name}
