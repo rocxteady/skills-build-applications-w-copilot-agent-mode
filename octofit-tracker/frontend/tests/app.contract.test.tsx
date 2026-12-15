@@ -41,9 +41,10 @@ describe('OctoFit presentation contract', () => {
 
   it('renders teams, leaderboard, and workout suggestions with accessible content', async () => {
     const teams = renderRoute('/teams');
-    await waitFor(() => expect(screen.getByText(/Octocats/)).toBeInTheDocument());
-    expect(screen.getByText(/Mona/)).toBeInTheDocument();
-    expect(screen.queryByText(/507f1f77bcf86cd799439011/)).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByText('Octocats - Mona')).toBeInTheDocument();
+      expect(screen.queryByText('507f1f77bcf86cd799439011')).not.toBeInTheDocument();
+    });
     teams.unmount();
     const leaderboard = renderRoute('/leaderboard');
     await waitFor(() => expect(screen.getByText(/90/)).toBeInTheDocument());

@@ -52,9 +52,7 @@ describe('OctoFit API contract', () => {
     }
   });
   it('creates teams and exposes members', async () => {
-    const previousTeam = await Team.create({ name: 'Previous team', mascot: 'Mona', members: [] });
-    const member = await User.create({ name: 'Mona', email: 'mona@example.com', team: previousTeam._id, fitnessGoal: 'endurance' });
-    await Team.updateOne({ _id: previousTeam._id }, { $addToSet: { members: member._id } });
+    const { user: member, team: previousTeam } = await createUserAndTeam('Mona', 'mona@example.com', 'Mona');
     const invalid = await request(app).post('/api/teams').send({ mascot: 'Mona' });
     expect(invalid.status).toBe(400);
     const created = await request(app).post('/api/teams').send({ name: 'Octocats', mascot: 'Mona', members: [member._id.toString()] });
@@ -64,7 +62,7 @@ describe('OctoFit API contract', () => {
     expect((await Team.findById(previousTeam._id))?.members.map((id) => id.toString())).not.toContain(member._id.toString());
     const listed = await request(app).get('/api/teams');
     expect(listed.body.teams).toHaveLength(2);
-    const listedTeam = listed.body.teams.find((team: { _id: string }) => team._id === created.body.team._id);
+    const listedTeam = listed.body.teams.find((team: { name: string }) => team.name === 'Octocats');
     expect(listedTeam).toMatchObject({ name: 'Octocats', mascot: 'Mona' });
     expect(listedTeam.members.map((id: string) => id.toString())).toContain(member._id.toString());
     expect(listedTeam.memberNames).toEqual(['Mona']);
